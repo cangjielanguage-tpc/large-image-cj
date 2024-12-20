@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "largeImage",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ]
+  }
+}
