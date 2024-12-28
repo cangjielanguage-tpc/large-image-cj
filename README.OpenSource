@@ -1,0 +1,11 @@
+﻿[
+    {
+        "Name": "LargeImage",
+        "License": "Apache-2.0 License",
+        "License File": " LICENSE ",
+        "Version Number": "1.1.0",
+        "Owner" : "LuckyJayce",
+        "Upstream URL": "https://github.com/LuckyJayce/LargeImage",
+        "Description": "Loading big picture can display 10000*10000 pixel pictures in high-definition, and easily realize the function of Weibo long picture"
+    }
+]
