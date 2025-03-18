@@ -139,12 +139,12 @@ public class LargeImageModel {
         scaledDensity = getDefaultDisplaySync().scaledDensity
     }
 
-    public func setScale(sca: Float32): LargeImageModel {
+    func setScale(sca: Float32): LargeImageModel {
         scale = sca
         return this
     }
 
-    public func getScale(): Float32 {
+    func getScale(): Float32 {
         return scale
     }
 
@@ -158,7 +158,7 @@ public class LargeImageModel {
         return this
     }
 
-    public func setQuickScaleEnabled(quickScaleEnabled: Bool): LargeImageModel {
+    func setQuickScaleEnabled(quickScaleEnabled: Bool): LargeImageModel {
         this.quickScaleEnabled = quickScaleEnabled
         return this
     }
@@ -176,7 +176,7 @@ public class LargeImageModel {
         return zoomEnabled
     }
 
-    public func setDoubleZoom(doubleEnabled: Bool): LargeImageModel {
+    func setDoubleZoom(doubleEnabled: Bool): LargeImageModel {
         this.doubleEnabled = doubleEnabled
         return this
     }
@@ -255,7 +255,7 @@ public class LargeImageModel {
         return minScale
     }
 
-    public func setDoubleScale(localX: Float64, localY: Float64): Unit {
+    func setDoubleScale(localX: Float64, localY: Float64): Unit {
         var distanceCenterX = componentWidth / 2.0 - Float32(vp2px(localX.vp)
             .getOrThrow()
             .value) + offsetX
@@ -323,7 +323,7 @@ public class LargeImageModel {
         updateMatrix()
     }
 
-    public func updateMatrix(): Unit {
+    func updateMatrix(): Unit {
         matrix = Matrix4
             .identity()
             .rotate(
@@ -351,18 +351,18 @@ public class LargeImageModel {
         updateMatrix()
     }
 
-    public func viewToSourceX(vx: Float32): Float32 {
+    func viewToSourceX(vx: Float32): Float32 {
         return (vx - offsetX) * scaledDensity / scale
     }
 
     /**
      * Convert screen to source y coordinate.
      */
-    public func viewToSourceY(vy: Float32): Float32 {
+    func viewToSourceY(vy: Float32): Float32 {
         return (vy - offsetY) * scaledDensity / scale
     }
 
-    public func setDoubleTapZoomScale(doubleTapZoomScale: Float32): LargeImageModel {
+    func setDoubleTapZoomScale(doubleTapZoomScale: Float32): LargeImageModel {
         this.doubleTapZoomScale = doubleTapZoomScale
         return this
     }
@@ -374,11 +374,11 @@ public class LargeImageModel {
      * the base layer tiles of the full size image are loaded.
      * @return true if the view is ready to display an image and accept touch gestures.
      */
-    public func isReady(): Bool {
+    func isReady(): Bool {
         return readySent
     }
 
-    public func setPreferredBitmapConfig(preferredBitmapConfig: Config): LargeImageModel {
+    func setPreferredBitmapConfig(preferredBitmapConfig: Config): LargeImageModel {
         this.preferredBitmapConfig = preferredBitmapConfig
         return this
     }
@@ -391,7 +391,7 @@ public class LargeImageModel {
      * Set the duration of the double tap zoom animation.
      * @param durationMs Duration in milliseconds.
      */
-    public func setDoubleTapZoomDuration(durationMs: Int32): LargeImageModel {
+    func setDoubleTapZoomDuration(durationMs: Int32): LargeImageModel {
         doubleTapZoomDuration = max(0, durationMs)
         return this
     }
@@ -401,7 +401,7 @@ public class LargeImageModel {
      * this event the view is blank unless a preview was provided.
      * @return true if the main image (not the preview) has been loaded and is ready to display.
      */
-    public func isImageLoaded(): Bool {
+    func isImageLoaded(): Bool {
         return imageLoadedSent
     }
 
@@ -430,15 +430,15 @@ public class LargeImageModel {
         return this
     }
 
-    public func getCenterX(): Float32 {
+    func getCenterX(): Float32 {
         return viewToSourceX(componentWidth / 2.0)
     }
 
-    public func getCenterY(): Float32 {
+    func getCenterY(): Float32 {
         return viewToSourceY(componentHeight / 2.0)
     }
 
-    public func getState(): ImageViewState {
+    func getState(): ImageViewState {
         if (sWidth > 0.0 && sHeight > 0.0) {
             //noinspection ConstantConditions
             return ImageViewState(getScale(), getCenterX(), getCenterY(), getOrientation())

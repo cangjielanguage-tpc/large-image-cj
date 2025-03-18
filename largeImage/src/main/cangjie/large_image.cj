@@ -67,6 +67,9 @@ public class LargeImage {
                             model.componentHeight = Float32(event.componentHeight)
                             model.readySent = true
                             model.imageLoadedSent = true
+                            if (let Some(v) <- model.onImageEventListener) {
+                                v.onImageLoaded()
+                            }
                         }
                     )
                     .onError(
@@ -93,6 +96,9 @@ public class LargeImage {
                                 model.componentHeight = Float32(event.componentHeight)
                                 model.readySent = true
                                 model.imageLoadedSent = true
+                                if (let Some(v) <- model.onImageEventListener) {
+                                    v.onImageLoaded()
+                                }
                             }
                         )
                         .onError(
@@ -117,6 +123,9 @@ public class LargeImage {
                                 model.componentHeight = Float32(event.componentHeight)
                                 model.readySent = true
                                 model.imageLoadedSent = true
+                                if (let Some(v) <- model.onImageEventListener) {
+                                    v.onImageLoaded()
+                                }
                             }
                         )
                         .onError(
@@ -144,6 +153,9 @@ public class LargeImage {
                                 model.componentHeight = Float32(event.componentHeight)
                                 model.readySent = true
                                 model.imageLoadedSent = true
+                                if (let Some(v) <- model.onImageEventListener) {
+                                    v.onImageLoaded()
+                                }
                             }
                         )
                         .onError(
@@ -168,6 +180,9 @@ public class LargeImage {
                                 model.componentHeight = Float32(event.componentHeight)
                                 model.readySent = true
                                 model.imageLoadedSent = true
+                                if (let Some(v) <- model.onImageEventListener) {
+                                    v.onImageLoaded()
+                                }
                             }
                         )
                         .onError(
