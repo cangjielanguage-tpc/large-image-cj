@@ -13,6 +13,22 @@ largeImage4cj 是一个可以加载与执行缩放（放大和缩小）和滚动
 class largeImageModel 图片数据封装类
 ```cangjie
 public class LargeImageModel {
+
+    /*
+     * PAN LIMIT INSIDE:表示图片只能在视图范围内平移，图片边界不会超出视图边界
+     */
+    public let PAN_LIMIT_INSIDE: Float32 = 1.0
+
+    
+    /*
+     * PAN LIMIT OUTSIDE:允许图片超出视图边界进行平移，用户可以将图片的边缘部分拖出视图
+     */
+    public let PAN_LIMIT_OUTSIDE: Float32 = 2.0
+    
+    /*
+     * PAN LIMIT CENTER:图片始终以中心为基准进行平移，不会出现图片边缘超出视图中心的情况
+     */
+    public let PAN_LIMIT_CENTER: Float32 = 3.0
    
     /*
      * 初始化 LargeImageModel 类对象中的 matrix 属性，前置操作。因 @Publish 修饰的属性 matrix 是可被观测的属性，当其值改变时会触发 UI 更新，因此在使用 LargeImageModel 类对象时，为了确保所有属性都被初始化好，此方法需前置调用一次。
