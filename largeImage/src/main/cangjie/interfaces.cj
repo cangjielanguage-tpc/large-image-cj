@@ -1,10 +1,5 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
-
 package largeImage
 
-import ohos.base.*
 import ohos.component.*
 
 public interface OnImageEventListener {

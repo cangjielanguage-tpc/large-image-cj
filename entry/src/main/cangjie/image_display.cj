@@ -1,7 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
-
 package ohos_app_cangjie_entry
 
 import ohos.state_macro_manage.*
@@ -18,7 +14,6 @@ class ImageDisplay {
     var rotateValue: Float32 = 0.0
 
     func getData(): LargeImageModel {
-        model.initMatrix()
         model.setImageResource(@r(app.media.tiger))
         model.setMaxScale(2.0)
         return model
