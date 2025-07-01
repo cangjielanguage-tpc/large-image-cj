@@ -4,7 +4,6 @@
 
 package largeImage
 
-import ohos.base.*
 import ohos.component.*
 
 public interface OnImageEventListener {

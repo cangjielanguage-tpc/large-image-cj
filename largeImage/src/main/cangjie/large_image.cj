@@ -4,7 +4,6 @@
 
 package largeImage
 
-import ohos.hiappevent.Event
 import ohos.base.*
 import ohos.component.*
 import ohos.state_macro_manage.*
@@ -19,6 +18,67 @@ public class LargeImage {
     var model: LargeImageModel = LargeImageModel()
     @State
     var currentScale: Float32 = 0.0
+
+    func handleImageComplete(event: CJImageComplete): Unit {
+        model.sWidth = Float32(event.width)
+        model.sHeight = Float32(event.height)
+        model.componentWidth = Float32(event.componentWidth)
+        model.componentHeight = Float32(event.componentHeight)
+        model.readySent = true
+        model.imageLoadedSent = true
+        if (let Some(v) <- model.onImageEventListener) {
+            v.onImageLoaded()
+        }
+    }
+
+    func handleImageError(error: CJImageError) {
+        model.readySent = false
+        if (let Some(v) <- model.onImageEventListener) {
+            v.onImageLoadError()
+        }
+    }
+
+    func handlePan(event: GestureEvent, isEnd: Bool) {
+        var distanceX: Float32 = model.startOffsetX + Float32(event.offsetX)
+        var distanceY: Float32 = model.startOffsetY + Float32(event.offsetY)
+        if (model.panLimit == PanLimit.PAN_LIMIT_INSIDE) {
+            var currentScale: Float32 = if (event.scale == 1.0) {
+                model.getMaxScale()
+            } else {
+                model.baseScale * Float32(event.scale)
+            }
+            let maxX: Float32 = (model.componentWidth / model.multiple) * currentScale * (model.sHeight / model.sWidth)
+            let maxY: Float32 = maxX * model.multiple2
+            if (distanceX > 0.0 && distanceX > maxX) { distanceX = maxX }
+            if (distanceX < 0.0 && abs(distanceX) > maxX) { distanceX = -maxX }
+            if (distanceY > 0.0 && distanceY > maxY) { distanceY = maxY }
+            if (distanceY < 0.0 && abs(distanceY) > maxY) { distanceY = -maxY }
+        } else if (model.panLimit == PanLimit.PAN_LIMIT_OUTSIDE) {
+            let maxX: Float32 = model.componentWidth * 2.0 / (model.scale - 1.0)
+            let maxY: Float32 = model.componentHeight / (model.scale - 1.0)
+            if (distanceX > 0.0 && distanceX > maxX) { distanceX = maxX }
+            if (distanceX < 0.0 && abs(distanceX) > maxX) { distanceX = -maxX }
+            if (distanceY > 0.0 && distanceY > maxY) { distanceY = maxY }
+            if (distanceY < 0.0 && abs(distanceY) > maxY) { distanceY = -maxY }
+        } else {
+            let maxX: Float32 = (model.componentWidth + model.componentWidth / 2.0) / (model.scale - 1.0)
+            let maxY: Float32 = model.screenDensity * 3.0 / 4.0
+            if (distanceX > 0.0 && distanceX > maxX) { distanceX = maxX }
+            if (distanceX < 0.0 && abs(distanceX) > maxX) { distanceX = -maxX }
+            if (distanceY > 0.0 && distanceY > maxY) { distanceY = maxY }
+            if (distanceY < 0.0 && abs(distanceY) > maxY) { distanceY = -maxY }
+        }
+        if (isEnd) {
+            // 手势结束时更新起始偏移
+            model.startOffsetX = distanceX
+            model.startOffsetY = distanceY
+        } else {
+            // 手势更新时更新实时偏移
+            model.offsetX = distanceX
+            model.offsetY = distanceY
+            model.updateMatrix()
+        }
+    }
 
     public func zoomTo(scale: Float32, durationMs: Int32): Unit {
         if (scale > model.getMaxScale()) {
@@ -48,6 +108,12 @@ public class LargeImage {
         )
     }
 
+    protected override func aboutToAppear(): Unit {
+        model.matrix.rotate(RotateOption(x: 0.0, y: 0.0, z: 1.0, angle: model.orientation))
+                    .translate(TranslateOption(x: 0.0, y: 0.0))
+                    .scale(ScaleOption(x: model.scale, y: model.scale, centerX: model.touchCenterX, centerY: model.touchCenterY))
+    }
+
     func build() {
         Flex(FlexParams(direction: FlexDirection.Column, alignItems: ItemAlign.Center, justifyContent: FlexAlign.Center)
         ) {
@@ -60,25 +126,12 @@ public class LargeImage {
                     .transform(model.matrix)
                     .onComplete(
                         {
-                            event =>
-                            model.sWidth = Float32(event.width)
-                            model.sHeight = Float32(event.height)
-                            model.componentWidth = Float32(event.componentWidth)
-                            model.componentHeight = Float32(event.componentHeight)
-                            model.readySent = true
-                            model.imageLoadedSent = true
-                            if (let Some(v) <- model.onImageEventListener) {
-                                v.onImageLoaded()
-                            }
+                            event => handleImageComplete(event)
                         }
                     )
                     .onError(
                         {
-                            error =>
-                            model.readySent = false
-                            if (let Some(v) <- model.onImageEventListener) {
-                                v.onImageLoadError()
-                            }
+                            error => handleImageError(error)
                         }
                     )
             } else if (let Some(v) <- model.resourceSrc) {
@@ -89,25 +142,12 @@ public class LargeImage {
                         .transform(model.matrix)
                         .onComplete(
                             {
-                                event =>
-                                model.sWidth = Float32(event.width)
-                                model.sHeight = Float32(event.height)
-                                model.componentWidth = Float32(event.componentWidth)
-                                model.componentHeight = Float32(event.componentHeight)
-                                model.readySent = true
-                                model.imageLoadedSent = true
-                                if (let Some(v) <- model.onImageEventListener) {
-                                    v.onImageLoaded()
-                                }
+                                event => handleImageComplete(event)
                             }
                         )
                         .onError(
                             {
-                                error =>
-                                model.readySent = false
-                                if (let Some(v) <- model.onImageEventListener) {
-                                    v.onImageLoadError()
-                                }
+                                error => handleImageError(error)
                             }
                         )
                 } else {
@@ -116,25 +156,12 @@ public class LargeImage {
                         .transform(model.matrix)
                         .onComplete(
                             {
-                                event =>
-                                model.sWidth = Float32(event.width)
-                                model.sHeight = Float32(event.height)
-                                model.componentWidth = Float32(event.componentWidth)
-                                model.componentHeight = Float32(event.componentHeight)
-                                model.readySent = true
-                                model.imageLoadedSent = true
-                                if (let Some(v) <- model.onImageEventListener) {
-                                    v.onImageLoaded()
-                                }
+                                event => handleImageComplete(event)
                             }
                         )
                         .onError(
                             {
-                                error =>
-                                model.readySent = false
-                                if (let Some(v) <- model.onImageEventListener) {
-                                    v.onImageLoadError()
-                                }
+                                error => handleImageError(error)
                             }
                         )
                 }
@@ -146,25 +173,12 @@ public class LargeImage {
                         .transform(model.matrix)
                         .onComplete(
                             {
-                                event =>
-                                model.sWidth = Float32(event.width)
-                                model.sHeight = Float32(event.height)
-                                model.componentWidth = Float32(event.componentWidth)
-                                model.componentHeight = Float32(event.componentHeight)
-                                model.readySent = true
-                                model.imageLoadedSent = true
-                                if (let Some(v) <- model.onImageEventListener) {
-                                    v.onImageLoaded()
-                                }
+                                event => handleImageComplete(event)
                             }
                         )
                         .onError(
                             {
-                                error =>
-                                model.readySent = false
-                                if (let Some(v) <- model.onImageEventListener) {
-                                    v.onImageLoadError()
-                                }
+                                error => handleImageError(error)
                             }
                         )
                 } else {
@@ -173,25 +187,12 @@ public class LargeImage {
                         .transform(model.matrix)
                         .onComplete(
                             {
-                                event =>
-                                model.sWidth = Float32(event.width)
-                                model.sHeight = Float32(event.height)
-                                model.componentWidth = Float32(event.componentWidth)
-                                model.componentHeight = Float32(event.componentHeight)
-                                model.readySent = true
-                                model.imageLoadedSent = true
-                                if (let Some(v) <- model.onImageEventListener) {
-                                    v.onImageLoaded()
-                                }
+                                event => handleImageComplete(event)
                             }
                         )
                         .onError(
                             {
-                                error =>
-                                model.readySent = false
-                                if (let Some(v) <- model.onImageEventListener) {
-                                    v.onImageLoadError()
-                                }
+                                error => handleImageError(error)
                             }
                         )
                 }
@@ -251,132 +252,13 @@ public class LargeImage {
                             .onActionUpdate(
                                 {
                                     event => if (model.canScroll() && model.panEnabled) {
-                                        var distanceX: Float32 = model.startOffsetX + Float32(event.offsetX)
-                                        var distanceY: Float32 = model.startOffsetY + Float32(event.offsetY)
-                                        if (model.panLimit == model.PAN_LIMIT_INSIDE) {
-                                            var currentScale: Float32 = 0.0
-                                            if (event.scale == 1.0) {
-                                                currentScale = model.getMaxScale()
-                                            } else {
-                                                currentScale = model.baseScale * Float32(event.scale)
-                                            }
-                                            let maxX: Float32 = (model.componentWidth / model.multiple) * currentScale *
-                                                (model.sHeight / model.sWidth)
-                                            let maxY: Float32 = maxX * model.multiple2
-                                            if (distanceX > 0.0 && distanceX > maxX) {
-                                                distanceX = maxX
-                                            }
-                                            if (distanceX < 0.0 && abs(distanceX) > maxX) {
-                                                distanceX = -maxX
-                                            }
-                                            if (distanceY > 0.0 && distanceY > maxY) {
-                                                distanceY = maxY
-                                            }
-                                            if (distanceY < 0.0 && abs(distanceY) > maxY) {
-                                                distanceY = -maxY
-                                            }
-                                        } else if (model.panLimit == model.PAN_LIMIT_OUTSIDE) {
-                                            if (distanceX > 0.0 && distanceX > model.componentWidth * 2.0 / (model
-                                                .scale - 1.0)) {
-                                                distanceX = model.componentWidth * 2.0 / (model.scale - 1.0)
-                                            }
-                                            if (distanceX < 0.0 && abs(distanceX) > model.componentWidth * 2.0 / (model
-                                                .scale - 1.0)) {
-                                                distanceX = -model.componentWidth * 2.0 / (model.scale - 1.0)
-                                            }
-                                            if (distanceY > 0.0 && distanceY > model.componentHeight / (model.scale - 1.0)) {
-                                                distanceY = model.componentHeight / (model.scale - 1.0)
-                                            }
-                                            if (distanceY < 0.0 && abs(distanceY) > model.componentHeight / (model
-                                                .scale - 1.0)) {
-                                                distanceY = -model.componentHeight / (model.scale - 1.0)
-                                            }
-                                        } else {
-                                            if (distanceX > 0.0 && distanceX >
-                                                (model.componentWidth + model.componentWidth / 2.0) / (model.scale - 1.0)) {
-                                                distanceX = (model.componentWidth + model.componentWidth / 2.0) / (model
-                                                    .scale - 1.0)
-                                            }
-                                            if (distanceX < 0.0 && abs(distanceX) >
-                                                (model.componentWidth + model.componentWidth / 2.0) / (model.scale - 1.0)) {
-                                                distanceX = -(model.componentWidth + model.componentWidth / 2.0) / (model
-                                                    .scale - 1.0)
-                                            }
-                                            if (distanceY > 0.0 && distanceY > model.screenDensity * 3.0 / 4.0) {
-                                                distanceY = model.screenDensity * 3.0 / 4.0
-                                            }
-                                            if (distanceY < 0.0 && abs(distanceY) > model.screenDensity * 3.0 / 4.0) {
-                                                distanceY = -model.screenDensity * 3.0 / 4.0
-                                            }
-                                        }
-                                        model.offsetX = distanceX
-                                        model.offsetY = distanceY
-                                        model.updateMatrix()
+                                        handlePan(event, false)
                                     }
                                 })
                             .onActionEnd(
                                 {
                                     event =>
-                                    var distanceX: Float32 = model.startOffsetX + Float32(event.offsetX)
-                                    var distanceY: Float32 = model.startOffsetY + Float32(event.offsetY)
-                                    if (model.panLimit == model.PAN_LIMIT_INSIDE) {
-                                        var currentScale: Float32 = 0.0
-                                        if (event.scale == 1.0) {
-                                            currentScale = model.getMaxScale()
-                                        } else {
-                                            currentScale = model.baseScale * Float32(event.scale)
-                                        }
-                                        let maxX: Float32 = (model.componentWidth / model.multiple) * currentScale * (model
-                                            .sHeight / model.sWidth)
-                                        let maxY: Float32 = maxX * model.multiple2
-                                        if (distanceX > 0.0 && distanceX > maxX) {
-                                            distanceX = maxX
-                                        }
-                                        if (distanceX < 0.0 && abs(distanceX) > maxX) {
-                                            distanceX = -maxX
-                                        }
-                                        if (distanceY > 0.0 && distanceY > maxY) {
-                                            distanceY = maxY
-                                        }
-                                        if (distanceY < 0.0 && abs(distanceY) > maxY) {
-                                            distanceY = -maxY
-                                        }
-                                    } else if (model.panLimit == model.PAN_LIMIT_OUTSIDE) {
-                                        if (distanceX > 0.0 && distanceX > model.componentWidth * 2.0 / (model.scale -
-                                            1.0)) {
-                                            distanceX = model.componentWidth * 2.0 / (model.scale - 1.0)
-                                        }
-                                        if (distanceX < 0.0 && abs(distanceX) > model.componentWidth * 2.0 / (model
-                                            .scale - 1.0)) {
-                                            distanceX = -model.componentWidth * 2.0 / (model.scale - 1.0)
-                                        }
-                                        if (distanceY > 0.0 && distanceY > model.componentHeight / (model.scale - 1.0)) {
-                                            distanceY = model.componentHeight / (model.scale - 1.0)
-                                        }
-                                        if (distanceY < 0.0 && abs(distanceY) > model.componentHeight / (model.scale -
-                                            1.0)) {
-                                            distanceY = -model.componentHeight / (model.scale - 1.0)
-                                        }
-                                    } else {
-                                        if (distanceX > 0.0 && distanceX >
-                                            (model.componentWidth + model.componentWidth / 2.0) / (model.scale - 1.0)) {
-                                            distanceX = (model.componentWidth + model.componentWidth / 2.0) / (model
-                                                .scale - 1.0)
-                                        }
-                                        if (distanceX < 0.0 && abs(distanceX) >
-                                            (model.componentWidth + model.componentWidth / 2.0) / (model.scale - 1.0)) {
-                                            distanceX = -(model.componentWidth + model.componentWidth / 2.0) / (model
-                                                .scale - 1.0)
-                                        }
-                                        if (distanceY > 0.0 && distanceY > model.screenDensity * 3.0 / 4.0) {
-                                            distanceY = model.screenDensity * 3.0 / 4.0
-                                        }
-                                        if (distanceY < 0.0 && abs(distanceY) > model.screenDensity * 3.0 / 4.0) {
-                                            distanceY = -model.screenDensity * 3.0 / 4.0
-                                        }
-                                    }
-                                    model.startOffsetX = distanceX
-                                    model.startOffsetY = distanceY
+                                        handlePan(event, true)
                                 }
                             ),
                         PinchGesture(fingers: 2)

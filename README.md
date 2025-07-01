@@ -3,10 +3,10 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.0.2-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.53.18-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjcov-NA-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v1.0.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjcov-90.3-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
 
@@ -29,8 +29,7 @@ largeImage4cj 是一个可以加载与执行缩放（放大和缩小）和滚动
 ├─largeImage    # largeImage 库文件夹                   
 │  └─src
 │      └─main
-│          ├─cangjie
-│          │  └─src           # 框架代码目录
+│          ├─cangjie    # 框架代码目录 
 │          └─resources
 ├─README.md  # largeImage4cj 介绍及使用说明
 ```
@@ -51,16 +50,21 @@ largeImage4cj 是一个可以加载与执行缩放（放大和缩小）和滚动
 
 ### 接口说明
 
-主要类和函数接口说明详见 [API](./doc/feature_api.md)
+主要类和函数接口说明详见 [API](https://gitcode.com/Cangjie-TPC/large-image-cj/blob/develop/doc/feature_api.md)
 
 ## 使用说明
 
 ### 编译构建
 
-1. 通过module引入
+1. 通过中心仓下载安装
+      ```bash
+      ohpm install @cangjie-tpc/largeImage
+      ```
+
+2. 通过module引入
    1. 克隆下载项目
    2. 将largeImage模块拷贝到应用项目下
-   3. 修改自身应用 entry 下的 oh-package.json5 文件，在 dependencies 字段添加 "largeImage": "file:../largeImage"
+   3. 修改自身应用 entry 下的 oh-package.json5 文件，在 dependencies 字段添加 "@cangjie-tpc/largeImage": "file:../largeImage"
       ```json
       {
          "name": "entry",
@@ -70,15 +74,15 @@ largeImage4cj 是一个可以加载与执行缩放（放大和缩小）和滚动
          "author": "",
          "license": "",
         "dependencies": {
-            "largeImage": "file:../largeImage"
+            "@cangjie-tpc/largeimage": "file:../largeImage"
         }
       }
       ```
-   4. 修改自身应用 entry/src/main/cangjie 下的 cjpm.toml 文件，在 [dependencies] 字段下添加 largeImage = {path = "../../../../largeImage/src/main/cangjie", version = "1.0.0"}
+   4. 修改自身应用 entry 下的 cjpm.toml 文件，在 [dependencies] 字段下添加 largeImage = {path = "${cangjie_tpc_largeimage}"}
       ```toml
       [dependencies]
         [dependencies.largeImage]
-          path = "../../../../largeImage/src/main/cangjie"
+          path = "${cangjie_tpc_largeimage}"
       ```
    5. 在项目中使用 import largeImage.* 引用largeImage项目
       ```cangjie
@@ -86,7 +90,7 @@ largeImage4cj 是一个可以加载与执行缩放（放大和缩小）和滚动
       ```
    6. 在测试项目时，若使用的是模拟器环境，请在 entry/build-profile.json5 文件的 "cangjieOptions": {} 添加 "abiFilters": ["x86_64"]，如果是真机环境，请将 ["x86_64"] 修改为 ["arm64-v8a"]
 
-2. 把 largeImage4cj 作为三方库依赖引入
+3. 把 largeImage4cj 作为三方库依赖引入
     1. 目标工程把 largeImage4cj 依赖库作为 git submodule 引入
     ```
     > cd $工程根目录
@@ -94,11 +98,11 @@ largeImage4cj 是一个可以加载与执行缩放（放大和缩小）和滚动
     > cd third-party
     > git submodule add "https://gitcode.com/Cangjie-TPC/largeimage4cj.git"
     ```
-    2. 修改自身应用 entry/src/main/cangjie 下的 cjpm.toml 文件，添加依赖
+    2. 修改自身应用 entry 下的 cjpm.toml 文件，添加依赖
     ```toml
       [dependencies]
         [dependencies.largeImage]
-          path = "../../../../largeImage/src/main/cangjie"
+          path = "${cangjie_tpc_largeimage}"
      ```
     3. 在项目中使用 largeImage 组件
        ```cangjie
@@ -118,7 +122,6 @@ class BasicFeatures {
     var index: UInt32 = 0
 
     func getData(): LargeImageModel {
-        model.initMatrix()
         model.setImageResource(@r(app.media.sanmartino))
         return model
     }
@@ -268,19 +271,19 @@ class BasicFeatures {
 }
 ```
 
+<p align="left">
+<img src="https://raw.gitcode.com/Cangjie-TPC/large-image-cj/blobs/6a8968877850d542337506b856042ab7c69c4e03/basic.png" width="30%" >
+</p>
+
 ## 约束与限制
 
 在下述版本验证通过：
 
-    DevEco Studio (5.0.9.100) 
-    Cangjie Support Plugin 5.0.9.100
-    Cangjie Compiler: 0.53.18 (cjnative)
-
-1. 目前不支持设置拖拽手势及滑动手势，其效果暂未支持。
+    DevEco Studio 5.1.1 Release(5.1.1.840)
 
 ## 开源协议
 
-本项目基于 [Apache License 2.0](./LICENSE) ，请自由的享受和参与开源。
+本项目基于 [Apache License 2.0](https://gitcode.com/Cangjie-TPC/large-image-cj/blob/develop/largeImage/LICENSE) ，请自由的享受和参与开源。
 
 ## 参与贡献
 

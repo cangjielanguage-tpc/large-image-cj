@@ -17,7 +17,6 @@ class AdvancedEventHandling {
     var index: UInt32 = 0
 
     func getData(): LargeImageModel {
-        model.initMatrix()
         model.setImageResource(@r(app.media.sanmartino))
         model.setZoomEnabled(false)
         let onSingleTapListener: CustomOnSingleTapListener = CustomOnSingleTapListener(model)

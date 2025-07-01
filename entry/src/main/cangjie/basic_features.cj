@@ -16,7 +16,6 @@ class BasicFeatures {
     var index: UInt32 = 0
 
     func getData(): LargeImageModel {
-        model.initMatrix()
         model.setImageResource(@r(app.media.sanmartino))
         return model
     }

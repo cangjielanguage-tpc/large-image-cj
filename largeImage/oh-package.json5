@@ -1,9 +1,11 @@
 {
-  "name": "largeImage",
-  "version": "1.0.0",
-  "description": "Please describe the basic information.",
+  "name": "@cangjie-tpc/largeimage",
+  "version": "1.0.2",
+  "description": "支持大图片加载",
   "main": "",
-  "author": "",
-  "license": "",
+  "author": "cangjie-tpc",
+  "types": "./Index.d.ets",
+  "license": "Apache-2.0",
+  "repository": "https://gitcode.com/Cangjie-TPC/large-image-cj.git",
   "dependencies": {}
 }

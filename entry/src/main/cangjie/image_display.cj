@@ -18,7 +18,6 @@ class ImageDisplay {
     var rotateValue: Float32 = 0.0
 
     func getData(): LargeImageModel {
-        model.initMatrix()
         model.setImageResource(@r(app.media.tiger))
         model.setMaxScale(2.0)
         return model

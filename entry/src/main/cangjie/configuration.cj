@@ -16,7 +16,6 @@ class Configuration {
     var index: UInt32 = 0
 
     func getData(): LargeImageModel {
-        model.initMatrix()
         model.setImageResource(@r(app.media.tiger))
         return model
     }
@@ -180,7 +179,7 @@ class Configuration {
                                 {
                                     event =>
                                     index = 6
-                                    model.setPanLimit(model.PAN_LIMIT_CENTER)
+                                    model.setPanLimit(PanLimit.PAN_LIMIT_CENTER)
                                 }
                             )
                     }
@@ -197,7 +196,7 @@ class Configuration {
                                 {
                                     event =>
                                     index = 5
-                                    model.setPanLimit(model.PAN_LIMIT_INSIDE)
+                                    model.setPanLimit(PanLimit.PAN_LIMIT_INSIDE)
                                 }
                             )
                         Text(
@@ -217,7 +216,7 @@ class Configuration {
                                 {
                                     event =>
                                     index = 7
-                                    model.setPanLimit(model.PAN_LIMIT_OUTSIDE)
+                                    model.setPanLimit(PanLimit.PAN_LIMIT_OUTSIDE)
                                 }
                             )
                     }
@@ -234,7 +233,7 @@ class Configuration {
                                 {
                                     event =>
                                     index = 6
-                                    model.setPanLimit(model.PAN_LIMIT_CENTER)
+                                    model.setPanLimit(PanLimit.PAN_LIMIT_CENTER)
                                 }
                             )
                         Text(
