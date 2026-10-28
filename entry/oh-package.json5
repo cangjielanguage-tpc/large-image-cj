@@ -6,7 +6,7 @@
   "author": "",
   "license": "",
   "dependencies": {
-    "largeImage": "file:../largeImage"
+    "@cangjie-tpc/largeimage": "file:../largeImage"
   }
 }
 

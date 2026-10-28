@@ -1,7 +1,3 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
- */
-
 package ohos_app_cangjie_entry
 
 import ohos.state_macro_manage.*
@@ -17,7 +13,6 @@ class AdvancedEventHandling {
     var index: UInt32 = 0
 
     func getData(): LargeImageModel {
-        model.initMatrix()
         model.setImageResource(@r(app.media.sanmartino))
         model.setZoomEnabled(false)
         let onSingleTapListener: CustomOnSingleTapListener = CustomOnSingleTapListener(model)
