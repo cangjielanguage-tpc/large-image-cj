@@ -1,6 +1,6 @@
 {
   "name": "@cangjie-tpc/largeimage",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "支持大图片加载",
   "main": "",
   "author": "cangjie-tpc",
